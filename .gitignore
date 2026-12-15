@@ -1,0 +1,5 @@
+/build/
+/cmake-build-*/
+/*.png
+/qcwebp-SPEC.md
+*.deb

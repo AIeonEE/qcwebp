@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=qcwebp
+GenericName=WebP Image Converter
+Comment=Convert selected images to WebP
+Exec=qcwebp %F
+Icon=qcwebp
+Terminal=false
+Categories=Graphics;Utility;
+MimeType=image/png;image/jpeg;
+StartupNotify=true
