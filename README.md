@@ -43,7 +43,7 @@ the target release so the generated Qt dependencies match that release.
 
 ```sh
 (umask 022 && cd build && cpack -G DEB)
-sudo apt install ./build/qcwebp_0.1.1-1_amd64.deb
+sudo apt install ./build/qcwebp_0.1.2-1_amd64.deb
 ```
 
 The example filename is for Ubuntu 26.04 amd64. The package installs into
@@ -84,7 +84,14 @@ encoding. Resolve conflicts by changing the destination or opening a different
 selection. A successful encode is published by atomic rename with overwrite
 enabled, or by hard link with overwrite disabled. Filesystems without hard links
 report an error in the latter mode. Hover over a row for its path and details.
-Retry skips completed files. Only a fully successful batch closes automatically.
+Retry skips completed files. By default, a fully successful batch closes the window.
+
+Check **Keep open after conversion** to clear the list after each successful
+batch and keep your settings. The app remembers this choice. Drop PNG or JPEG
+files into the window, then click **Convert**. You can add files in several
+drops before converting. If a batch fails, skips files or is cancelled, retry
+it or click **Clear list** to start over. Clearing the list leaves files on disk
+untouched.
 
 For a live Plasma Wayland check, select three images in Dolphin, leaving a fourth
 unselected. Open them together with qcwebp. Verify one window, three rows and a

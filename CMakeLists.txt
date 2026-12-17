@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(qcwebp VERSION 0.1.1 LANGUAGES CXX)
+project(qcwebp VERSION 0.1.2 LANGUAGES CXX)
 include(GNUInstallDirs)
 include(CTest)
 set(CMAKE_CXX_STANDARD 20)

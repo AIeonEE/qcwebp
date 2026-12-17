@@ -11,6 +11,7 @@ Window::Window(QStringList paths, QString encoder)
     : batch(encoder), executable(encoder)
 {
     setWindowTitle("qcwebp — Image to WebP Converter");
+    setAcceptDrops(true);
     auto outer = new QVBoxLayout(this);
     outer->setContentsMargins(16, 16, 16, 16);
     outer->setSpacing(12);
@@ -36,7 +37,12 @@ Window::Window(QStringList paths, QString encoder)
     body->addLayout(left, 5);
     bold(count);
     count.setBuddy(&files);
-    left->addWidget(&count);
+    auto fileHeader = new QHBoxLayout;
+    fileHeader->addWidget(&count,1);
+    fileHeader->addWidget(&clear);
+    left->addLayout(fileHeader);
+    clear.setToolTip("Remove all files from the list. Files on disk are unchanged.");
+    connect(&clear,&QPushButton::clicked,this,&Window::clearList);
     files.setAccessibleName("Files to convert");
     files.setRootIsDecorated(false);
     files.setHeaderHidden(true);
@@ -137,8 +143,9 @@ Window::Window(QStringList paths, QString encoder)
             "Images (*.png *.jpg *.jpeg *.PNG *.JPG *.JPEG)"));
     });
     actions->addAction("&Reset to defaults",this,[this] {
-        if (QMessageBox::question(this,"Reset to defaults","Reset all conversion settings?")
+        if (QMessageBox::question(this,"Reset to defaults","Reset all settings to defaults?")
             == QMessageBox::Yes) {
+            keepOpen.setChecked(false);
             apply({});
             values().save(settings);
         }
@@ -147,6 +154,12 @@ Window::Window(QStringList paths, QString encoder)
     actions->addSeparator();
     actions->addAction("&Quit",this,&Window::close);
     buttons->addWidget(&menu);
+    buttons->addWidget(&keepOpen);
+    keepOpen.setToolTip("Clear the list after a successful batch and keep your conversion settings.");
+    keepOpen.setChecked(settings.value("keepOpen",false).toBool());
+    connect(&keepOpen,&QCheckBox::toggled,this,[this](bool enabled) {
+        settings.setValue("keepOpen",enabled);
+    });
     buttons->addStretch();
     convert.setDefault(true);
     convert.setIcon(QIcon::fromTheme("dialog-ok",style()->standardIcon(QStyle::SP_DialogOkButton)));
@@ -187,12 +200,21 @@ Window::Window(QStringList paths, QString encoder)
         }
     });
     connect(&batch,&Batch::finished,this,[this](bool success,QString summary) {
-        for (int i=0; i<batch.items.size(); ++i) updateRow(i);
+        if (closing || (success && !keepOpen.isChecked())) {
+            close();
+            return;
+        }
         progress.hide();
-        status.setText(summary + (success ? "" : ". See file tooltips for details."));
+        if (success) {
+            clearList();
+            status.setText(summary);
+            status.show();
+            return;
+        }
+        for (int i=0; i<batch.items.size(); ++i) updateRow(i);
+        status.setText(summary + ". See file tooltips for details.");
         convert.setText("&Retry unsuccessful");
         refresh();
-        if (success || closing) close();
     });
     connect(&cancel,&QPushButton::clicked,this,[this] {
         if (batch.running()) batch.cancel();
@@ -253,6 +275,7 @@ void Window::refresh()
     options.setEnabled(idle);
     advanced.setEnabled(idle);
     menu.setEnabled(idle);
+    clear.setEnabled(idle && !batch.items.isEmpty());
     convert.setEnabled(idle && !executable.isEmpty() && !batch.items.isEmpty() && o.error().isEmpty());
 }
 
@@ -268,8 +291,43 @@ void Window::resizeEvent(QResizeEvent *event)
     fitPreview();
 }
 
+void Window::dragEnterEvent(QDragEnterEvent *event)
+{
+    if (batch.running() || !(event->possibleActions() & Qt::CopyAction)) return;
+    for (const auto &url : event->mimeData()->urls()) {
+        if (url.isLocalFile() && url.host().isEmpty()) {
+            event->setDropAction(Qt::CopyAction);
+            event->accept();
+            return;
+        }
+    }
+}
+
+void Window::dropEvent(QDropEvent *event)
+{
+    if (batch.running() || !(event->possibleActions() & Qt::CopyAction)) return;
+    QStringList paths;
+    for (const auto &url : event->mimeData()->urls())
+        paths << url.toString(QUrl::FullyEncoded);
+    if (paths.isEmpty()) return;
+    add(paths);
+    event->setDropAction(Qt::CopyAction);
+    event->accept();
+}
+
+void Window::clearList()
+{
+    batch.items.clear();
+    files.clear();
+    files.setColumnHidden(2,true);
+    convert.setText("&Convert");
+    status.hide();
+    add({});
+}
+
 void Window::add(QStringList paths)
 {
+    if (batch.items.isEmpty() && !paths.isEmpty()) status.hide();
     auto ignored = batch.add(paths);
     while (files.topLevelItemCount() < batch.items.size()) {
         const auto &item = batch.items.at(files.topLevelItemCount());
@@ -283,7 +341,7 @@ void Window::add(QStringList paths)
     QStringList messages;
     if (executable.isEmpty()) messages << "cwebp not found on PATH. Install the webp package.";
     if (!ignored.isEmpty()) messages << QString("Ignored %1 missing, nonlocal or unsupported input(s).").arg(ignored.size());
-    if (batch.items.isEmpty()) messages << "Choose Menu → Add files… to select PNG or JPEG images.";
+    if (batch.items.isEmpty()) messages << "Drop PNG or JPEG files here or choose Menu → Add files…";
     notice.setText(messages.join("\n"));
     notice.setToolTip(ignored.join("\n"));
     notice.setVisible(!messages.isEmpty());

@@ -1,0 +1,37 @@
+name: Build Kubuntu 24.04 package
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake dpkg-dev qt6-base-dev qt6-wayland libqt6svg6 webp
+      - name: Build, test and package
+        run: |
+          umask 022
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+          cd build
+          cpack -G DEB -D CPACK_DEBIAN_PACKAGE_RELEASE=1+ubuntu24.04
+          dpkg-deb -f qcwebp_*.deb Version Depends
+          sha256sum qcwebp_*.deb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qcwebp-ubuntu24.04-amd64
+          path: |
+            build/qcwebp_*.deb
+            build/SHA256SUMS
+          if-no-files-found: error

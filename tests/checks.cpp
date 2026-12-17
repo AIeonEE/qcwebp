@@ -231,6 +231,59 @@ private slots:
         QVERIFY(loaded.custom.isEmpty() && loaded.sub.isEmpty());
         QCOMPARE(loaded.arguments("a","b"),Options().arguments("a","b"));
     }
+    void repeatedDrops() {
+        QVERIFY(QDir().mkdir("other"));
+        picture("a #1.png");
+        picture("other/b.jpg");
+        picture("next.png");
+        Window w({});
+        w.show();
+        auto list=w.findChild<QTreeWidget*>();
+        auto keep=w.findChild<QCheckBox*>(Qt::FindDirectChildrenOnly);
+        QVERIFY(keep && !keep->isChecked());
+        keep->click();
+        auto drop=[&](QStringList names) {
+            QMimeData data;
+            QList<QUrl> urls;
+            for (const auto &name : names)
+                urls << QUrl::fromLocalFile(QFileInfo(name).absoluteFilePath());
+            data.setUrls(urls);
+            auto pos=list->mapTo(&w,list->rect().center());
+            QDragEnterEvent enter(pos,Qt::CopyAction,&data,Qt::LeftButton,Qt::NoModifier);
+            QApplication::sendEvent(&w,&enter);
+            if (!enter.isAccepted()) return false;
+            QDropEvent event(pos,Qt::CopyAction,&data,Qt::LeftButton,Qt::NoModifier);
+            QApplication::sendEvent(&w,&event);
+            return event.isAccepted();
+        };
+        QVERIFY(drop({"a #1.png"}));
+        QVERIFY(drop({"a #1.png","other/b.jpg","missing.gif"}));
+        QCOMPARE(list->topLevelItemCount(),2);
+        auto convert=button(w,"Convert");
+        auto clear=button(w,"Clear list");
+        convert->click();
+        QVERIFY(!clear->isEnabled());
+        QVERIFY(!drop({"next.png"}));
+        QTRY_COMPARE(list->topLevelItemCount(),0);
+        QVERIFY(w.isVisible() && !convert->isEnabled() && list->isColumnHidden(2));
+        QCOMPARE(read("a #1.webp").mid(8,4),"WEBP");
+        QCOMPARE(read("other/b.webp").mid(8,4),"WEBP");
+        QVERIFY(drop({"next.png"}));
+        convert->click();
+        QTRY_COMPARE(list->topLevelItemCount(),0);
+        QCOMPARE(read("next.webp").mid(8,4),"WEBP");
+        QVERIFY(drop({"next.png"}));
+        convert->click();
+        QTRY_VERIFY(button(w,"Retry"));
+        QCOMPARE(list->topLevelItemCount(),1);
+        clear->click();
+        QCOMPARE(list->topLevelItemCount(),0);
+        QVERIFY(button(w,"Convert") && !convert->isEnabled());
+        QVERIFY(QFile::exists("next.png") && QFile::exists("next.webp"));
+        w.close();
+        Window reopened({});
+        QVERIFY(reopened.findChild<QCheckBox*>(Qt::FindDirectChildrenOnly)->isChecked());
+    }
     void windowRetry() {
         picture("good.png");
         write("bad.jpg","bad");

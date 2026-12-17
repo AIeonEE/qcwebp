@@ -1,6 +1,10 @@
 #include "Batch.h"
 #include <QDir>
 #include <QRegularExpression>
+#include <QSet>
+#include <cerrno>
+#include <cstdio>
+#include <cstring>
 #include <QUrl>
 #include <sys/stat.h>
 #include <unistd.h>
