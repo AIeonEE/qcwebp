@@ -11,7 +11,7 @@ jobs:
   package:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install build dependencies
@@ -28,7 +28,7 @@ jobs:
           cpack -G DEB -D CPACK_DEBIAN_PACKAGE_RELEASE=1+ubuntu24.04
           dpkg-deb -f qcwebp_*.deb Version Depends
           sha256sum qcwebp_*.deb > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: qcwebp-ubuntu24.04-amd64
           path: |

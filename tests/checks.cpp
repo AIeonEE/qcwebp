@@ -239,7 +239,7 @@ private slots:
         Window w({});
         w.show();
         auto list=w.findChild<QTreeWidget*>();
-        auto keep=w.findChild<QCheckBox*>(Qt::FindDirectChildrenOnly);
+        auto keep=w.findChild<QCheckBox*>(QString(),Qt::FindDirectChildrenOnly);
         QVERIFY(keep && !keep->isChecked());
         keep->click();
         auto drop=[&](QStringList names) {
@@ -282,7 +282,7 @@ private slots:
         QVERIFY(QFile::exists("next.png") && QFile::exists("next.webp"));
         w.close();
         Window reopened({});
-        QVERIFY(reopened.findChild<QCheckBox*>(Qt::FindDirectChildrenOnly)->isChecked());
+        QVERIFY(reopened.findChild<QCheckBox*>(QString(),Qt::FindDirectChildrenOnly)->isChecked());
     }
     void windowRetry() {
         picture("good.png");
