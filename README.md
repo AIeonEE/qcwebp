@@ -6,19 +6,19 @@ Relative destinations are evaluated separately from each source folder. Enter a
 single folder name under Subdirectory or use Custom path for nested paths.
 Quality 100 still uses lossy encoding unless Lossless is checked.
 
-## Download qcwebp 0.1.1 for Ubuntu and Kubuntu
+## Download qcwebp 0.1.2 for Ubuntu and Kubuntu
 
 Choose the package matching your Ubuntu release (64-bit Intel or AMD). Run the
 command in your download folder.
 
 | Release | Download | Install |
 | --- | --- | --- |
-| 24.04 LTS | [**Download 24.04 .deb**](https://github.com/AIeonEE/qcwebp/releases/download/v0.1.1/qcwebp_0.1.1-1_ubuntu24.04_amd64.deb) | `sudo apt install ./qcwebp_0.1.1-1_ubuntu24.04_amd64.deb` |
-| 26.04 LTS | [**Download 26.04 .deb**](https://github.com/AIeonEE/qcwebp/releases/download/v0.1.1/qcwebp_0.1.1-1_amd64.deb) | `sudo apt install ./qcwebp_0.1.1-1_amd64.deb` |
+| 24.04 LTS | [**Download 24.04 .deb**](https://github.com/AIeonEE/qcwebp/releases/download/v0.1.2/qcwebp_0.1.2-1_ubuntu24.04_amd64.deb) | `sudo apt install ./qcwebp_0.1.2-1_ubuntu24.04_amd64.deb` |
+| 26.04 LTS | [**Download 26.04 .deb**](https://github.com/AIeonEE/qcwebp/releases/download/v0.1.2/qcwebp_0.1.2-1_amd64.deb) | `sudo apt install ./qcwebp_0.1.2-1_amd64.deb` |
 
 APT installs Qt and cwebp. To uninstall, run `sudo apt remove qcwebp`.
-The [release page](https://github.com/AIeonEE/qcwebp/releases/tag/v0.1.1)
-includes a `.sha256` file for 24.04 and `SHA256SUMS` for 26.04.
+The [release page](https://github.com/AIeonEE/qcwebp/releases/tag/v0.1.2)
+includes `SHA256SUMS` for both packages.
 
 ## Build and test
 
