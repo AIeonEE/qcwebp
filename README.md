@@ -1,10 +1,16 @@
 # <img src="data/logo.png" width="64" alt=""> qcwebp
 
 A Qt 6 Widgets frontend for converting local PNG and JPEG files with cwebp.
+
 Select files in Dolphin and choose **Open With → qcwebp**, or use **Menu → Add files**.
+
 Relative destinations are evaluated separately from each source folder. Enter a
 single folder name under Subdirectory or use Custom path for nested paths.
+
 Quality 100 still uses lossy encoding unless Lossless is checked.
+
+<img src="/Qcwebp_gui.webp" alt="">
+
 
 ## Download qcwebp 0.1.2 for Ubuntu and Kubuntu
 
